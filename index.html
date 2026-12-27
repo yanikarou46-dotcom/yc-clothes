@@ -244,7 +244,7 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='cod')return;e.pre
   const ref='YC-'+Date.now().toString().slice(-8);
   const item={id:sel.p.id,n:sel.p.name,q:1,p:price,s:sel.size,cl:sel.color};
   const payload={customer_name:f.name.trim(),phone:f.phone.replace(/\s/g,''),wilaya:w[1],commune:f.commune,delivery_type:deliveryType,product_id:/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(String(sel.p.dbId||''))?sel.p.dbId:null,product_name:sel.p.name,quantity:1,size:sel.size,color:sel.color,total_price:total,ref,wilaya_code:code,wilaya_name:w[1],items:[item],delivery_fee:Number(fee),total,status:'new'};
-  const {data,error}=await db.from('orders').insert(payload).select('id,ref').single();
+  const {error}=await db.from('orders').insert(payload);
   if(error){if(/STOCK_NOT_AVAILABLE/i.test(error.message||''))throw new Error('عذراً، نفد مخزون هذا اللون أو المقاس.');throw error;}
   const text=['طلب جديد YC Clothes',`${sel.p.name} — ${sel.color} — ${sel.size}`,f.name,f.phone,`${w[1]} - ${f.commune}`,'التوصيل '+f.delivery,'سعر المنتج '+money(price),'التوصيل '+money(Number(fee)),'المجموع '+money(total),'رقم الطلب '+ref].join('\n');
   const waButton=WHATSAPP?`<a class="btn" style="display:block;text-align:center;text-decoration:none;margin-top:12px" target="_blank" rel="noopener" href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}">إرسال التفاصيل عبر واتساب (اختياري)</a>`:'';
