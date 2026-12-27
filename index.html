@@ -501,19 +501,25 @@ body{
  width:100%;aspect-ratio:1/1;max-height:430px;overflow:hidden;
  border-radius:16px;background:#f3f2ef;display:grid;place-items:center;
 }
-#pd .gallery-main img{
- display:block;width:100%;height:100%;object-fit:contain;
+/* Higher-specificity rules override the generic order-dialog image sizing. */
+#pd .od .ph .gallery-main img{
+ display:block;width:100%;height:100%;max-width:100%;max-height:100%;
+ object-fit:contain;object-position:center;image-rendering:auto;
 }
 #pd .gallery-thumbs{
- display:flex;gap:9px;overflow-x:auto;padding:11px 2px 5px;
+ display:flex;align-items:center;gap:10px;overflow-x:auto;padding:12px 2px 7px;
  justify-content:flex-start;scrollbar-width:thin;
 }
 #pd .gallery-thumb{
- flex:0 0 68px;width:68px;height:68px;padding:3px;
+ flex:0 0 84px;width:84px;height:96px;padding:3px;
  border:1px solid rgba(30,30,30,.14);border-radius:10px;
  background:#fff;overflow:hidden;cursor:pointer;
 }
-#pd .gallery-thumb img{width:100%;height:100%;object-fit:cover;border-radius:7px;display:block}
+#pd .od .ph .gallery-thumb img{
+ display:block;width:100%;height:100%;max-width:100%;max-height:100%;
+ object-fit:contain;object-position:center;border-radius:7px;
+ image-rendering:auto;
+}
 #pd .gallery-thumb.active{border:2px solid #3449b8;padding:2px}
 #pd .gallery-product-info{
  display:flex;align-items:center;justify-content:space-between;gap:12px;
@@ -522,6 +528,6 @@ body{
 #pd .gallery-product-info h3{margin:0}
 @media(max-width:480px){
  #pd .gallery-main{max-height:360px}
- #pd .gallery-thumb{flex-basis:58px;width:58px;height:58px}
+ #pd .gallery-thumb{flex-basis:76px;width:76px;height:88px}
 }
 </style>
