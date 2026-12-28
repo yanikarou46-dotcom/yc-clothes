@@ -13,6 +13,24 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 svg{display:block}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;
+s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}
+(window, document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1188843293743964');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=1188843293743964&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->
+
 </head><body>
 <style>
 .demo{text-align:center;font-size:11px;padding:7px;background:var(--ink);color:#fff;letter-spacing:.04em}
@@ -177,7 +195,9 @@ function showStoreError(message){let n=document.getElementById('store-error');if
 loadStoreData();
 let sel;
 document.querySelectorAll('[data-cat]').forEach(g=>g.innerHTML=PRODUCTS.filter(p=>p.cat===g.dataset.cat).map(p=>`<article class="card" data-id="${p.id}"><div class="pic"><img src="${p.img}" alt="${p.name}"></div><div class="info"><button class="name">${p.name}</button><span class="price" dir="rtl">${money(p.price)}</span></div></article>`).join('')||'<p style="padding:14px">Coming soon.</p>');
-function open_(p){sel={p,color:'',size:''};
+function open_(p){
+ if(typeof fbq==='function')fbq('track','ViewContent',{content_name:p.name,content_ids:[String(p.dbId||p.id)],content_type:'product',value:Number(p.price||0),currency:'DZD'});
+ sel={p,color:'',size:''};
  const gallery=(p.images&&p.images.length?p.images:[p.img]).filter(Boolean);
  $('#pd').innerHTML=`<button class="close" aria-label="إغلاق" style="left:10px;right:auto">×</button><div class="od" id="s1" lang="ar">
  <div class="ph product-gallery">
@@ -230,7 +250,8 @@ document.addEventListener('click',e=>{
  if(c)return open_(PRODUCTS.find(p=>p.id===c.dataset.id));
  if(b&&b.classList.contains('close'))return $('#pd').close();
  if(d.k){sel[d.k]=d.v;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(d.k==='color'){document.querySelectorAll('#s1 [data-k=size]').forEach(x=>{const n=stockCount(sel.p,x.dataset.v,sel.color);x.disabled=n<=0;x.textContent=x.dataset.v+(n>0?' · '+n:' · نفد')});$('#stockhint').textContent='اختر المقاس المتوفر';}else{$('#stockhint').textContent='المتوفر: '+stockCount(sel.p,sel.size,sel.color)+' قطعة';}$('#err1').textContent=''}
- if(b&&b.id==='next'){if(!sel.color||!sel.size)return $('#err1').textContent='من فضلك اختر اللون و المقاس';if(stockCount(sel.p,sel.size,sel.color)<1)return $('#err1').textContent='هذا اللون أو المقاس غير متوفر حالياً';$('#sum').textContent=[sel.p.ar,sel.color,sel.size].join(' — ');$('#s1').hidden=true;$('#s2').hidden=false}
+ if(b&&b.id==='next'){if(!sel.color||!sel.size)return $('#err1').textContent='من فضلك اختر اللون و المقاس';if(stockCount(sel.p,sel.size,sel.color)<1)return $('#err1').textContent='هذا اللون أو المقاس غير متوفر حالياً';if(typeof fbq==='function')fbq('track','InitiateCheckout',{content_name:sel.p.name,content_ids:[String(sel.p.dbId||sel.p.id)],content_type:'product',value:Number(sel.p.price||0),currency:'DZD'});
+ $('#sum').textContent=[sel.p.ar,sel.color,sel.size].join(' — ');$('#s1').hidden=true;$('#s2').hidden=false}
  if(b&&b.id==='back'){$('#s2').hidden=true;$('#s1').hidden=false}
 });
 document.addEventListener('submit',async e=>{if(e.target.id!=='cod')return;e.preventDefault();
@@ -246,6 +267,7 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='cod')return;e.pre
   const payload={customer_name:f.name.trim(),phone:f.phone.replace(/\s/g,''),wilaya:w[1],commune:f.commune,delivery_type:deliveryType,product_id:/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(String(sel.p.dbId||''))?sel.p.dbId:null,product_name:sel.p.name,quantity:1,size:sel.size,color:sel.color,total_price:total,ref,wilaya_code:code,wilaya_name:w[1],items:[item],delivery_fee:Number(fee),total,status:'new'};
   const {error}=await db.from('orders').insert(payload);
   if(error){if(/STOCK_NOT_AVAILABLE/i.test(error.message||''))throw new Error('عذراً، نفد مخزون هذا اللون أو المقاس.');throw error;}
+  if(typeof fbq==='function')fbq('track','Purchase',{value:Number(total),currency:'DZD',content_name:sel.p.name,content_ids:[String(sel.p.dbId||sel.p.id)],content_type:'product',num_items:1});
   const text=['طلب جديد YC Clothes',`${sel.p.name} — ${sel.color} — ${sel.size}`,f.name,f.phone,`${w[1]} - ${f.commune}`,'التوصيل '+f.delivery,'سعر المنتج '+money(price),'التوصيل '+money(Number(fee)),'المجموع '+money(total),'رقم الطلب '+ref].join('\n');
   const waButton=WHATSAPP?`<a class="btn" style="display:block;text-align:center;text-decoration:none;margin-top:12px" target="_blank" rel="noopener" href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}">إرسال التفاصيل عبر واتساب (اختياري)</a>`:'';
   $('#pd').innerHTML=`<button class="close" style="left:10px;right:auto">×</button><div class="od"><h3>تم تسجيل طلبك بنجاح ✓</h3><p>رقم الطلب: <b dir="ltr">${ref}</b></p><div class="sum" style="white-space:pre-wrap">${text.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</div><p>تم إرسال طلبك إلى المتجر. سنتواصل معك لتأكيد الطلب.</p>${waButton}</div>`;
